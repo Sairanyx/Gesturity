@@ -7,8 +7,9 @@ import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
+from gesture_unlock.assets import model_path
+
 WINDOW_NAME = "Gesturity - hand check"
-MODEL_PATH = "models/hand_landmarker.task"
 
 
 def draw_hand(frame, hand_landmarks) -> None:
@@ -23,7 +24,7 @@ def draw_hand(frame, hand_landmarks) -> None:
 
 def main() -> None:
     options = vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=MODEL_PATH),
+        base_options=BaseOptions(model_asset_path=model_path()),
         running_mode=vision.RunningMode.VIDEO,
         num_hands=1,
     )
