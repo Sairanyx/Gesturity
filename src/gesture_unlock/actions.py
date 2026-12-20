@@ -2,7 +2,37 @@
 The Recognition code will fire a general action and each action decides what to do. This method will
 keep the what happend separate from the what to do about it"""
 
+import os
+import shutil
+import subprocess
+import sys
 from abc import ABC, abstractmethod
+
+# Command line players to try when not on Windows: PipeWire, PulseAudio, ALSA, macOS
+PLAYERS = ("pw-play", "paplay", "aplay", "afplay")
+
+
+def _beep() -> None:
+    """A short beep on Windows and the terminal bell everywhere else"""
+    if sys.platform == "win32":
+        import winsound
+        winsound.Beep(880, 200)  # 880 Hz for 200 ms
+    else:
+        print("\a", end="", flush=True)
+
+
+def _play_wav(path: str) -> bool:
+    """Starts playing a WAV file without waiting for it. Returns False if nothing can play it"""
+    if sys.platform == "win32":
+        import winsound
+        winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
+        return True
+    for player in PLAYERS:
+        if shutil.which(player):
+            subprocess.Popen([player, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+    return False
+
 
 class Action(ABC):
 
@@ -26,20 +56,15 @@ class SoundAction(Action):
     theres a folder Sound to do that for and next class under does that"""
 
     def run(self) -> None:
-        import winsound
-        winsound.Beep(800, 200) # Setting the frequency to 880Hz and the duration to 200 ms so short
+        _beep()
 
 class WavAction(Action):
     """This makes it so you can add your own custom sound on unlock, it has to be WAV file, 
-    if you add none, then it will be the default sound from above, line 29"""
+    if you add none, then it will be the default beep from above"""
 
     def __init__(self, wav_path: str):
         self._wav_path = wav_path
 
     def run(self) -> None:
-        import os
-        import winsound
-        if os.path.exists(self._wav_path):
-            winsound.PlaySound(self._wav_path, winsound.SND_FILENAME | winsound.SND_ASYNC)
-        else:
-            winsound.Beep(880, 200) # Fallback if no file
+        if not os.path.exists(self._wav_path) or not _play_wav(self._wav_path):
+            _beep()
