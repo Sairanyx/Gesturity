@@ -18,7 +18,7 @@ class GestureStabiliser:
         # How long the majority gesture should be before it gets called stable
         self._hold_seconds = hold_seconds
         # The gesture that is now being timed and also when it first got seen
-        self._current = "UNKKOWN"
+        self._current = "UNKNOWN"
         self._current_since = 0.0
 
     def update(self, guess:str, now:float) -> StableGesture:
@@ -41,10 +41,10 @@ class GestureStabiliser:
         for name in self._history:
             counts[name] = counts.get(name, 0) + 1
 
-            best_name = "UNKNOWN"
-            best_count = 0
-            for name in counts:
-                if counts[name] > best_count:
-                    best_name = name
-                    best_count = counts[name]
-            return best_name
+        best_name = "UNKNOWN"
+        best_count = 0
+        for name in counts:
+            if counts[name] > best_count:
+                best_name = name
+                best_count = counts[name]
+        return best_name
