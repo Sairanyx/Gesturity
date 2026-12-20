@@ -1,0 +1,29 @@
+# Tests on Linux and Windows, plus a check that the real hand model loads on both.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2 libgl1
+      - run: uv sync --locked --python 3.12
+      - run: uv run pytest -q
+      - name: Load the hand model
+        run: uv run python -c "from gesture_unlock.assets import model_path; from gesture_unlock.pipeline import GestureUnlocker; GestureUnlocker(model_path(), ['FIST']); print('Model loaded')"
