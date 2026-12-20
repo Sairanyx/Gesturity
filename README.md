@@ -41,22 +41,7 @@ Video is processed on your computer and is never saved.
 
 ## How it works
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#101513','primaryTextColor':'#f2f6f3','primaryBorderColor':'#2bff6a','lineColor':'#1f9d4d','edgeLabelBackground':'#101513','tertiaryTextColor':'#f2f6f3'}}}%%
-flowchart LR
-  C["Webcam"] --> H["MediaPipe<br/>21 hand points"]
-  H --> P["Pose<br/>which fingers are up"]
-  P --> V["Steady?<br/>vote and 0.4 s hold"]
-  H --> S["Swipe<br/>how the palm moved"]
-  V --> Q{"Next step in<br/>the sequence?"}
-  S --> Q
-  Q -- "all steps done" --> U["UNLOCKED"]
-
-  classDef dark fill:#101513,stroke:#2bff6a,color:#f2f6f3
-  classDef open fill:#2bff6a,stroke:#2bff6a,color:#080b0a
-  class C,H,P,V,S,Q dark
-  class U open
-```
+![Webcam to MediaPipe hand points, then pose and swipe detection, then the sequence check, then unlocked](docs/img/how-it-works.png)
 
 1. **Find the hand.** [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) finds 21 points on the hand in every frame.
 2. **Read the pose.** Simple rules check which fingers are extended. The points are first scaled to the palm, so distance from the camera does not matter.
@@ -64,25 +49,9 @@ flowchart LR
 4. **Read the swipe.** A swipe is a quick palm movement left, right, up or down. The hand must slow down before the next one counts.
 5. **Check the order.** A small state machine follows the sequence:
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#101513','primaryTextColor':'#f2f6f3','primaryBorderColor':'#2bff6a','lineColor':'#1f9d4d','edgeLabelBackground':'#101513','tertiaryTextColor':'#f2f6f3'}}}%%
-flowchart LR
-  L["LOCKED"] -- "fist" --> A["1"]
-  A -- "swipe right" --> B["2"]
-  B -- "open palm" --> C["3"]
-  C -- "swipe left" --> D["4"]
-  D -- "thumbs up" --> U["UNLOCKED"]
-  C -. "wrong step" .-> L
+![From locked through four steps to unlocked. A wrong step goes back to locked](docs/img/sequence.png)
 
-  classDef dark fill:#101513,stroke:#2bff6a,color:#f2f6f3
-  classDef locked fill:#d62f2f,stroke:#ff3838,color:#ffffff
-  classDef open fill:#2bff6a,stroke:#2bff6a,color:#080b0a
-  class A,B,C,D dark
-  class L locked
-  class U open
-```
-
-A move from the sequence at the wrong time starts you over, from any step. Moves that are not in the sequence are ignored.
+A move from the sequence at the wrong time starts you over. Moves that are not in the sequence are ignored.
 
 ### The poses it knows
 
