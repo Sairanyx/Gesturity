@@ -6,6 +6,7 @@ Show your webcam the right hand poses and swipes, in the right order, and the sc
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f9d4d?labelColor=101513" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/python-3.12%2B-1f9d4d?labelColor=101513&logo=python&logoColor=f2f6f3" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/vision-MediaPipe_%2B_OpenCV-1f9d4d?labelColor=101513&logo=opencv&logoColor=f2f6f3" alt="Vision: MediaPipe and OpenCV">
   <img src="https://img.shields.io/badge/status-work_in_progress-d62f2f?labelColor=101513" alt="Status: work in progress">
 </p>
 
