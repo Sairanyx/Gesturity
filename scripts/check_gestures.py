@@ -14,17 +14,17 @@ from gesture_unlock.static import recognise
 from gesture_unlock.stability import GestureStabiliser
 from gesture_unlock.sequence import SequenceEngine, SequenceEvent
 from gesture_unlock.actions import WavAction
+from gesture_unlock.assets import UNLOCK_SOUND, model_path
 from gesture_unlock.movement import SwipeDetector
 
 
 
 
 WINDOW_NAME = "Gesturity - gestures"
-MODEL_PATH = "models/hand_landmarker.task"
 
 def main():
     options = vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=MODEL_PATH),
+        base_options=BaseOptions(model_asset_path=model_path()),
         running_mode=vision.RunningMode.VIDEO,
         num_hands=1,
         min_hand_detection_confidence=0.7,
@@ -41,7 +41,7 @@ def main():
     stabiliser = GestureStabiliser(window_size=5, hold_seconds=0.4)
     sequence = SequenceEngine(["FIST", "PEACE", "OPEN_PALM"])
     unlocked_until = 0.0   # keeps the "UNLOCKED" message on screen briefly
-    unlock_action = WavAction("sounds/unlock.wav")
+    unlock_action = WavAction(UNLOCK_SOUND)
     swipe_detector = SwipeDetector()
     last_swipe = "NONE"
 

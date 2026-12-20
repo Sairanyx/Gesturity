@@ -18,7 +18,7 @@ Thumbs.db
 # Test cache
 .pytest_cache/
 
-# Model files: large and re-downloadable via scripts/setup_model.py
+# Model files: large and downloaded on first run
 models/*.task
 
 docs/FUTURE.md
