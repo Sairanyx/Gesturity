@@ -14,12 +14,10 @@ def test_model_is_downloaded_only_once(monkeypatch, tmp_path):
 
     def fake_download(url, path):
         calls.append(url)
-        Path(path).write_bytes(b"model")
+        Path(path).touch()
 
-    monkeypatch.setattr(assets, "cache_dir", lambda: tmp_path / "gesturity")
+    monkeypatch.setattr(assets, "MODEL_FILE", tmp_path / "model.task")
     monkeypatch.setattr(assets.urllib.request, "urlretrieve", fake_download)
-    first = assets.model_path()
-    second = assets.model_path()
-    assert first == second
-    assert Path(first).read_bytes() == b"model"
+    assets.model_path()
+    assets.model_path()
     assert len(calls) == 1

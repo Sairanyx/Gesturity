@@ -8,11 +8,8 @@ import subprocess
 import sys
 from abc import ABC, abstractmethod
 
-# Command line players to try when not on Windows: PipeWire, PulseAudio, ALSA, macOS
-PLAYERS = ("pw-play", "paplay", "aplay", "afplay")
 
-
-def _beep() -> None:
+def beep() -> None:
     """A short beep on Windows and the terminal bell everywhere else"""
     if sys.platform == "win32":
         import winsound
@@ -21,17 +18,18 @@ def _beep() -> None:
         print("\a", end="", flush=True)
 
 
-def _play_wav(path: str) -> bool:
-    """Starts playing a WAV file without waiting for it. Returns False if nothing can play it"""
+def play_wav(path: str) -> None:
+    """Plays a WAV file without waiting for it, or beeps if there is no player"""
     if sys.platform == "win32":
         import winsound
         winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
-        return True
-    for player in PLAYERS:
+        return
+    # PipeWire, PulseAudio, ALSA and macOS players
+    for player in ("pw-play", "paplay", "aplay", "afplay"):
         if shutil.which(player):
-            subprocess.Popen([player, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            return True
-    return False
+            subprocess.Popen([player, path], stderr=subprocess.DEVNULL)
+            return
+    beep()
 
 
 class Action(ABC):
@@ -56,7 +54,7 @@ class SoundAction(Action):
     theres a folder Sound to do that for and next class under does that"""
 
     def run(self) -> None:
-        _beep()
+        beep()
 
 class WavAction(Action):
     """This makes it so you can add your own custom sound on unlock, it has to be WAV file, 
@@ -66,5 +64,7 @@ class WavAction(Action):
         self._wav_path = wav_path
 
     def run(self) -> None:
-        if not os.path.exists(self._wav_path) or not _play_wav(self._wav_path):
-            _beep()
+        if os.path.exists(self._wav_path):
+            play_wav(self._wav_path)
+        else:
+            beep()
