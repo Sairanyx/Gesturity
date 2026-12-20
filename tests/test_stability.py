@@ -32,3 +32,12 @@ def test_changing_gesture_resets_timer():
     # PEACE only just became the majority so now its hold timer is fresh -> not stable yet.
     assert switched.name == "PEACE"
     assert switched.is_stable is False
+
+
+def test_majority_wins_over_the_oldest_guess():
+    s = GestureStabiliser(window_size=5, hold_seconds=0.4)
+    s.update("FIST", now=0.0)
+    s.update("PEACE", now=0.1)
+    result = s.update("PEACE", now=0.2)
+    # FIST is still the oldest guess in the window but PEACE has more votes
+    assert result.name == "PEACE"

@@ -1,6 +1,7 @@
 """Just a demo lock screen that gets unlocled by the correct sequence hand gesture.
 In order to make development and testing safe it never touches OS logs etc."""
 
+import argparse
 import time
 
 import cv2
@@ -8,11 +9,12 @@ import numpy as np
 
 from gesture_unlock.pipeline import GestureUnlocker
 from gesture_unlock.actions import WavAction
+from gesture_unlock.assets import UNLOCK_SOUND, model_path
 
 
 WINDOW_NAME = "Gesturity Lock"
-MODEL_PATH = "models/hand_landmarker.task"
-PIN = "1234"   # fallback if the camera or gestures fail
+SEQUENCE = ["FIST", "SWIPE_RIGHT", "OPEN_PALM", "SWIPE_LEFT", "THUMBS_UP"]
+PIN = "1234"   # demo fallback if the gestures fail
 
 def draw_centered(screen, text, y, scale, colour, thickness, width=1280):
     """Draws text horizontally centered by measuring its real width first"""
@@ -43,12 +45,18 @@ def draw_screen(unlocked: bool, typed_pin: str = "",
     return screen
 
 def main() -> None:
-    unlocker = GestureUnlocker(MODEL_PATH, ["FIST", "SWIPE_RIGHT", "OPEN_PALM", "SWIPE_LEFT", "THUMBS_UP"])
-    unlock_sound = WavAction("sounds/unlock.wav")
+    parser = argparse.ArgumentParser(
+        prog="gesturity", description="Demo lock screen that opens with hand gestures.")
+    parser.add_argument("--camera", type=int, default=0, help="camera number (default: 0)")
+    args = parser.parse_args()
 
-    capture = cv2.VideoCapture(0)
+    capture = cv2.VideoCapture(args.camera)
     if not capture.isOpened():
-        raise RuntimeError("Could not open camera 0.")
+        raise SystemExit(f"Could not open camera {args.camera}. Is another app using it? "
+                         "Try another one with --camera 1.")
+
+    unlocker = GestureUnlocker(model_path(), SEQUENCE)
+    unlock_sound = WavAction(UNLOCK_SOUND)
 
     start = time.perf_counter()
     unlocked = False
@@ -89,4 +97,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-                                     

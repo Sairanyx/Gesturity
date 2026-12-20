@@ -1,11 +1,34 @@
 [project]
-name = "gesture-unlock"
+name = "gesturity"
 version = "0.1.0"
+description = "Unlock a demo lock screen with a secret sequence of hand poses and swipes."
+readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eduard Rednic" }]
+dependencies = [
+    # MediaPipe 1.x was killed while loading the model on Linux (tested with 1.5.0)
+    "mediapipe>=0.10.35,<1",
+    "numpy",
+    "opencv-contrib-python",
+]
+
+[project.scripts]
+gesturity = "gesture_unlock.lock_screen:main"
+
+[project.urls]
+Repository = "https://github.com/Sairanyx/Gesturity"
+
+[dependency-groups]
+dev = ["pytest"]
 
 [build-system]
-requires = ["setuptools>68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+gesture_unlock = ["sounds/*.wav"]
