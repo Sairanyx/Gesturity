@@ -109,3 +109,7 @@ uv run pytest
 ## License
 
 [MIT](LICENSE)
+
+---
+
+Part of my portfolio. More projects and my studies: [journey-to-ai-robotics](https://github.com/Sairanyx/journey-to-ai-robotics)
